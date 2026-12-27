@@ -647,7 +647,7 @@
   }
 }
 
-/* The parts a step isn't about step back, but only as far as their words can still be read. */
+/* The parts a step isn't about step back, but only as far as black words can still be read. Gray ones can't be, so give the words in a part --fg. */
 .story [data-part] {
   opacity: 0.56;
   transition:
@@ -756,6 +756,7 @@ h1 span {
   display: flex;
   justify-content: space-between;
   gap: 2rem;
+  min-height: calc(1lh + 1.25rem);
   margin: 0;
   padding: 0.5rem 0 0.75rem;
   font-size: 0.8125rem;
@@ -895,6 +896,9 @@ h1 span {
 .maker .press {
   justify-content: center;
   min-width: 5.5rem;
+}
+.maker .tabs button {
+  color: var(--fg); /* gray would be too faint once this part steps back */
 }
 .maker figcaption {
   display: flex;
@@ -1408,7 +1412,23 @@ h1 span {
 <body>
 <nav class="index">
   <h1><a href="https://bijanizadian.com/">bijan izadian</a><span>skill kit</span></h1>
-  <div class="pieces" role="tablist" aria-orientation="vertical" aria-label="Pieces"></div>
+  <div class="pieces" role="tablist" aria-orientation="vertical" aria-label="Pieces">
+    <button id="tab-logo-intro" role="tab" aria-controls="plate">logo intro</button>
+    <button id="tab-live-product" role="tab" aria-controls="plate">live product</button>
+    <button id="tab-theme-switch" role="tab" aria-controls="plate">theme switch</button>
+    <button id="tab-sliding-tabs" role="tab" aria-controls="plate">sliding tabs</button>
+    <button id="tab-rolling-digits" role="tab" aria-controls="plate">rolling digits</button>
+    <button id="tab-loading-wave" role="tab" aria-controls="plate">loading wave</button>
+    <button id="tab-flipping-tiles" role="tab" aria-controls="plate">flipping tiles</button>
+    <button id="tab-color-mesh" role="tab" aria-controls="plate">color mesh</button>
+    <button id="tab-live-poster" role="tab" aria-controls="plate">live poster</button>
+    <button id="tab-gallery-ring" role="tab" aria-controls="plate">gallery ring</button>
+    <button id="tab-corridor" role="tab" aria-controls="plate">corridor</button>
+    <button id="tab-paper-book" role="tab" aria-controls="plate">paper book</button>
+    <button id="tab-lit-objects" role="tab" aria-controls="plate">lit objects</button>
+    <button id="tab-crowd-progress" role="tab" aria-controls="plate">crowd progress</button>
+    <button id="tab-one-flick-feed" role="tab" aria-controls="plate">one-flick feed</button>
+  </div>
 </nav>
 <main class="plate" id="plate" role="tabpanel" tabindex="-1">
   <div class="stage" id="stage"></div>
@@ -3633,13 +3653,8 @@ function select(index, { focus = false } = {}) {
   document.getElementById('from').textContent = FROM[piece.id] ?? '';
   leave = piece.show() ?? null;
 }
-PIECES.forEach((piece, i) => {
-  const tab = Object.assign(document.createElement('button'), { id: `tab-${slug(piece)}`, textContent: piece.id });
-  tab.setAttribute('role', 'tab');
-  tab.setAttribute('aria-controls', 'plate');
-  tab.addEventListener('click', () => history.replaceState(null, '', `#${slug(piece)}`) ?? select(i));
-  list.append(tab);
-});
+// The build writes the names into the page, so nothing has to make room for them when this script arrives.
+[...list.children].forEach((tab, i) => tab.addEventListener('click', () => history.replaceState(null, '', `#${slug(PIECES[i])}`) ?? select(i)));
 list.addEventListener('keydown', (event) => {
   const to = { ArrowDown: open + 1, ArrowUp: open - 1, Home: 0, End: PIECES.length - 1 }[event.key];
   if (to === undefined) return;
