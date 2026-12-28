@@ -401,6 +401,10 @@ h1 span {
   text-decoration: underline;
   text-underline-offset: 0.25em;
 }
+/* The prompt isn't a piece, so it stands one line apart from them. */
+.pieces button:last-child {
+  margin-top: 1.75rem;
+}
 .plate {
   display: grid;
   grid-template-rows: minmax(0, 1fr) auto;
@@ -629,6 +633,99 @@ h1 span {
   color: var(--fg-2);
 }
 
+/* agent context: one column per heading, all of it on one screen of a computer */
+.sheet {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 1.5rem;
+  height: 100%;
+  padding: 1.5rem 2rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+  color: var(--fg-2);
+  font-size: max(0.8125rem, min(1.25cqw, 2.3cqh));
+  line-height: 1.4;
+}
+.sheet header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem 2rem;
+}
+.sheet > p,
+.sheet header p,
+.sheet h3,
+.sheet b {
+  color: var(--fg);
+}
+.sheet .press {
+  flex: none;
+  justify-content: center;
+  min-width: 9.5rem;
+}
+.rules {
+  display: grid;
+  gap: 1.5rem;
+}
+.sheet h3 {
+  margin: 0;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--line-strong);
+  font-size: 1.25em;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+.sheet ul {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.sheet b {
+  font-weight: 500;
+}
+.context::before,
+.context::after {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  right: 0;
+  left: 0;
+  height: 1.5rem;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s;
+}
+.context::before {
+  top: 0;
+  background: linear-gradient(rgb(0 0 0 / 0.1), transparent);
+}
+.context::after {
+  bottom: 0;
+  background: linear-gradient(transparent, rgb(0 0 0 / 0.1));
+}
+.context.more-above::before,
+.context.more-below::after {
+  opacity: 1;
+}
+@container (min-width: 56rem) {
+  .rules {
+    grid-template-columns: 1.5fr 0.9fr 1.2fr 0.95fr 1.05fr; /* by how much each one says, so they end at about the same height */
+  }
+}
+@container (min-width: 56rem) and (max-height: 37.5rem) {
+  .sheet {
+    gap: 1rem;
+    padding-block: 1rem;
+  }
+  .sheet ul {
+    gap: 0.5rem;
+  }
+}
+
 /* On a phone the stage comes first and the list sits under it. */
 @media (max-width: 760px) {
   body {
@@ -671,8 +768,19 @@ h1 span {
   .tabs button {
     padding: 0 0.875rem;
   }
+  .pieces button:last-child {
+    margin-top: 1.875rem;
+  }
   .rows {
     padding: 0.75rem 1rem 1rem;
+  }
+  .sheet {
+    padding: 1rem;
+    font-size: 0.9375rem;
+  }
+  .sheet header {
+    display: grid;
+    justify-items: start;
   }
 }
 </style>
@@ -688,6 +796,7 @@ h1 span {
     <button id="tab-skeleton-shimmer" role="tab" aria-controls="plate">skeleton shimmer</button>
     <button id="tab-gallery-ring" role="tab" aria-controls="plate">gallery ring</button>
     <button id="tab-corridor" role="tab" aria-controls="plate">corridor</button>
+    <button id="tab-agent-context" role="tab" aria-controls="plate">agent context</button>
   </div>
 </nav>
 <main class="plate" id="plate" role="tabpanel" tabindex="-1">
@@ -1793,6 +1902,7 @@ const { ring } = kit_ring;
 const { corridor } = kit_corridor;
 
 const FROM = {};
+const CONTEXT = "You're building a web page. Check everything below in a real browser before you call it done. Measure it, don't eyeball it.\n\n## Fit\n- **One screen per scroll.** Each section fits the window whole: heading, content and button. If it doesn't, cut words first, then shrink the picture.\n- **Native resolution.** A bigger screen shows the same page larger, not a small page in wide margins. Check 1366×650, 1600×693, 1920×960 and 3840×2160.\n- **Phones.** Check 375×600 and 390×664. Nothing scrolls sideways or needs hover, and the main button is on the first screen.\n- **Spacing audit.** Every margin, padding and gap is a multiple of 4, and the same job gets the same gap. Icons are centered to the pixel. Score each page by the share that passes, and list the rest.\n\n## Scroll\n- **Fluid.** The browser does the scrolling and nothing fights it. Animate only transform and opacity, and pause whatever is off screen.\n- **Keep my place.** Pressing next, opening or filtering something never moves the page. Only the header sticks.\n- **Scroll bars.** Thin, in the page's colors, with a soft shadow where there's more to see.\n\n## Feel\n- **Nothing jumps.** Save the space for images, fonts, lists and numbers before they arrive. Placeholders match the real shape and show only while something is loading.\n- **Motion.** It starts the moment I press, and a second press turns it around. Nothing loops for decoration. Reduce Motion turns it off.\n- **Sharp.** Real logos as SVG. Photos at twice the size they're shown.\n- **Nothing overlaps.** Menus, side panels and pop-ups never cut into what's behind them or hide a button.\n\n## Read\n- **One message per screen.** The first screen says what this is and what to do next.\n- **Show less.** Long lists stop at 7 to 10, then \"show more\". Extra detail sits behind an (i).\n- **Numbers.** Each one says what it counts and why it matters. Never make one up.\n- **Color.** One white, one black, one accent, the same everywhere. Text contrast is at least 4.5:1, even when it's faded.\n\n## Work\n- **Every state.** Empty, loading, error, very long names, signed out, signed in, free, paid.\n- **Every button.** It has a reason to be there, goes to the current version, and works by keyboard and thumb.\n- **Locked means absent.** Anything blurred or behind a login isn't in the page's code.\n- **Before publishing.** Title, description, icon, share image, 404 page, and new file versions so nobody gets old styles.\n\nFinish with a short report: what you measured, what you fixed, and what you didn't check.";
 
 // The kit's own mark: a doorway inside a doorway, from the corridor.
 const DOORS = '<svg viewBox="0 0 24 24" aria-hidden="true" data-mark><path d="M3 23V6a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4v17" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 23V13a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v10z" fill="currentColor"/></svg>';
@@ -1907,7 +2017,58 @@ const PIECES = [
       return corridor(find('.corridor'), { scroller: find('.walk') }).stop;
     },
   },
+  {
+    id: 'agent context', file: 'agent-context.md', how: 'paste this into your agent before it starts on a page.',
+    show() {
+      const [intro, ...groups] = CONTEXT.split('\n\n');
+      const last = groups.pop();
+      const rule = (line) => `<li>${line.slice(2).replace(/\*\*(.+?)\*\*/, '<b>$1</b>')}</li>`;
+      const column = ([title, ...rules]) => `<section><h3>${title.slice(3)}</h3><ul>${rules.map(rule).join('')}</ul></section>`;
+      html(`<div class="context fill"><div class="sheet" role="region" aria-label="Agent context"><header><p>${intro}</p><button class="press" aria-live="polite">Copy prompt</button></header>
+        <div class="rules">${groups.map((group) => column(group.split('\n'))).join('')}</div><p>${last}</p></div></div>`);
+      const button = find('.press');
+      let back = 0;
+      button.addEventListener('click', async () => {
+        const copied = await copy(CONTEXT);
+        clearTimeout(back);
+        button.textContent = copied ? 'Copied' : 'Couldn’t copy';
+        button.focus();
+        back = setTimeout(() => (button.textContent = 'Copy prompt'), 2000);
+      });
+      return edges(find('.context'), find('.sheet'));
+    },
+  },
 ];
+
+/** Copies text and says whether it worked. Browsers inside other apps often have no clipboard, so they get the older way. */
+async function copy(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    const box = Object.assign(document.createElement('textarea'), { value: text, readOnly: true });
+    box.style.cssText = 'position: fixed; top: 0; opacity: 0; font-size: 1rem;';
+    document.body.append(box);
+    box.select();
+    const copied = document.execCommand('copy');
+    box.remove();
+    return copied;
+  }
+}
+
+/** A soft shadow on the edge of a scrolling box while there is more to see that way. With nothing to scroll, Tab skips the box. */
+function edges(frame, box) {
+  const look = () => {
+    const hidden = box.scrollHeight - box.clientHeight;
+    frame.classList.toggle('more-above', box.scrollTop > 1);
+    frame.classList.toggle('more-below', box.scrollTop < hidden - 1);
+    box.tabIndex = hidden > 1 ? 0 : -1;
+  };
+  const sizes = new ResizeObserver(look);
+  sizes.observe(box);
+  box.addEventListener('scroll', look, { passive: true });
+  return () => sizes.disconnect();
+}
 
 /** Simple color studies: squares inside squares, a different set of colors each time. */
 function study(i) {
