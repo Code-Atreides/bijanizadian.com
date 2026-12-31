@@ -382,7 +382,15 @@ h1 span {
   display: block;
   color: var(--fg-3);
 }
-.pieces button {
+.command {
+  margin: 1.75rem 0 0;
+}
+.command span {
+  display: block;
+  color: var(--fg-3);
+}
+.pieces button,
+.command button {
   display: block;
   padding: 0;
   border: 0;
@@ -391,7 +399,9 @@ h1 span {
   cursor: pointer;
 }
 .pieces button:hover,
-.pieces button:focus-visible {
+.pieces button:focus-visible,
+.command button:hover,
+.command button:focus-visible {
   outline: 0;
   text-decoration: underline;
   text-underline-offset: 0.25em;
@@ -758,8 +768,18 @@ h1 span {
     position: absolute;
     clip-path: inset(50%);
   }
+  .command {
+    display: flex;
+    column-span: all;
+    margin: 0;
+  }
+  .command span {
+    min-width: 9rem;
+  }
   h1 a,
-  .pieces button {
+  .pieces button,
+  .command span,
+  .command button {
     display: block;
     min-height: 1.875rem;
     font-size: 0.875rem;
@@ -798,6 +818,7 @@ h1 span {
     <button id="tab-corridor" role="tab" aria-controls="plate">corridor</button>
     <button id="tab-agent-context" role="tab" aria-controls="plate">agent context</button>
   </div>
+  <p class="command"><span aria-live="polite">claude skill</span><button aria-label="Copy /bijanizadian:design">/bijanizadian:design</button></p>
 </nav>
 <main class="plate" id="plate" role="tabpanel" tabindex="-1">
   <div class="stage" id="stage"></div>
@@ -2113,6 +2134,16 @@ list.addEventListener('keydown', (event) => {
   const next = (to + PIECES.length) % PIECES.length;
   history.replaceState(null, '', `#${slug(PIECES[next])}`);
   select(next, { focus: true });
+});
+// The command for the kit itself: a press copies it, and the word above says so.
+const command = document.querySelector('.command');
+let again = 0;
+command.lastElementChild.addEventListener('click', async () => {
+  const copied = await copy(command.lastElementChild.textContent);
+  clearTimeout(again);
+  command.firstElementChild.textContent = copied ? 'copied' : 'not copied';
+  command.lastElementChild.focus();
+  again = setTimeout(() => (command.firstElementChild.textContent = 'claude skill'), 2000);
 });
 const fromHash = () => Math.max(0, PIECES.findIndex((piece) => `#${slug(piece)}` === location.hash));
 addEventListener('hashchange', () => select(fromHash()));
